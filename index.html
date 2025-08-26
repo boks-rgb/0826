@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>미덕 퀴즈</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #f0f4f8;
+      max-width: 600px;
+      margin: auto;
+      padding: 20px;
+      text-align: center;
+    }
+    input, button {
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 16px;
+    }
+    .level {
+      margin-top: 20px;
+      font-size: 20px;
+    }
+    .feedback {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧠 미덕 퀴즈</h1>
+  <p id="meaning" style="font-size: 18px;">뜻: </p>
+  <input id="answer" type="text" placeholder="미덕 이름을 입력해요" />
+  <button onclick="checkAnswer()">확인</button>
+  <p class="feedback" id="feedback"></p>
+  <div class="level">
+    <p>✨ 나의 미덕 포인트: <span id="points">0</span></p>
+    <p>현재 레벨: <span id="level">🌱 새싹</span></p>
+  </div>
+
+  <script>
+    const virtues = [
+      { name: "정직", meaning: "거짓 없이 바르고 참됨" },
+      { name: "용기", meaning: "어려움 앞에서도 물러서지 않음" },
+      { name: "존중", meaning: "상대방을 소중히 여김" },
+      { name: "인내", meaning: "어려움을 참고 견딤" },
+      { name: "친절", meaning: "다정하고 배려심 있게 행동함" },
+    ];
+
+    const levels = [
+      { name: "새싹", emoji: "🌱", min: 0 },
+      { name: "무지개", emoji: "🌈", min: 5 },
+      { name: "별빛", emoji: "🌟", min: 10 },
+      { name: "왕자", emoji: "👑", min: 20 },
+    ];
+
+    let index = 0;
+    let points = parseInt(localStorage.getItem("points") || "0");
+
+    const meaningEl = document.getElementById("meaning");
+    const answerEl = document.getElementById("answer");
+    const feedbackEl = document.getElementById("feedback");
+    const pointsEl = document.getElementById("points");
+    const levelEl = document.getElementById("level");
+
+    function updateQuiz() {
+      const current = virtues[index];
+      meaningEl.textContent = "뜻: " + current.meaning;
+      answerEl.value = "";
+      updateProgress();
+    }
+
+    function updateProgress() {
+      pointsEl.textContent = points;
+      const level = levels.reduce((acc, lvl) => points >= lvl.min ? lvl : acc, levels[0]);
+      levelEl.textContent = `${level.emoji} ${level.name}`;
+    }
+
+    function checkAnswer() {
+      const current = virtues[index];
+      const userAnswer = answerEl.value.trim();
+      if (userAnswer === current.name) {
+        points++;
+        localStorage.setItem("points", points);
+        feedbackEl.textContent = "정답이에요! 🎉";
+      } else {
+        feedbackEl.textContent = `아쉬워요! 정답은 "${current.name}"`;
+      }
+
+      index = (index + 1) % virtues.length;
+      setTimeout(() => {
+        feedbackEl.textContent = "";
+        updateQuiz();
+      }, 1500);
+    }
+
+    updateQuiz();
+  </script>
+</body>
+</html>
